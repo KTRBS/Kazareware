@@ -9,120 +9,243 @@
     <script src="https://unpkg.com/lucide@latest"></script>
     <style>
         body {
-            background-color: #0f172a;
+            background-color: #0c121e;
             color: white;
-            font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
             user-select: none;
+            -webkit-tap-highlight-color: transparent;
             overflow-x: hidden;
         }
         .glass-card {
-            background: rgba(30, 41, 59, 0.7);
-            backdrop-filter: blur(10px);
-            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(30, 41, 59, 0.6);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
         }
         .dropdown-menu {
             display: none;
             position: absolute;
             right: 1rem;
             top: 4rem;
-            width: 180px;
-            z-index: 50;
+            width: 200px;
+            z-index: 100;
             background: #1e293b;
             border: 1px solid rgba(255, 255, 255, 0.1);
-            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.5);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
         }
         .show { display: block; }
+        .hidden { display: none; }
+        
+        /* アニメーション用 */
+        .fade-in {
+            animation: fadeIn 0.3s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
     </style>
 </head>
-<body class="pb-24">
+<body class="pb-28">
 
-    <header class="p-4 flex items-center justify-between relative">
+    <header class="p-4 flex items-center justify-between sticky top-0 z-40 bg-[#0c121e]/80 backdrop-blur-md">
         <div class="flex items-center gap-3">
-            <div class="bg-gray-800 p-2 rounded-lg">
-                <i data-lucide="layout-grid" class="w-5 h-5 text-blue-400"></i>
+            <div id="back-btn" class="bg-gray-800 p-2 rounded-full hidden active:scale-95 transition">
+                <i data-lucide="chevron-left" class="w-5 h-5"></i>
             </div>
-            <h1 class="text-2xl font-bold italic">Marketplace</h1>
+            <div class="bg-gray-800 p-1.5 rounded-lg">
+                <img src="https://api.dicebear.com/7.x/identicon/svg?seed=TS" class="w-6 h-6" alt="logo">
+            </div>
+            <h1 class="text-2xl font-bold tracking-tight">Marketplace</h1>
         </div>
         
-        <button id="menu-button" class="bg-gray-800 p-2 rounded-full active:scale-95 transition">
-            <i data-lucide="more-horizontal" class="w-5 h-5"></i>
-        </button>
-
-        <div id="dropdown" class="dropdown-menu rounded-xl overflow-hidden">
-            <button onclick="showAlert('Privacy Policy')" class="w-full text-left px-4 py-3 text-sm hover:bg-white/10 flex items-center gap-2 border-b border-white/5">
-                <i data-lucide="shield-check" class="w-4 h-4"></i> Privacy Policy
+        <div class="relative">
+            <button id="menu-button" class="bg-gray-800 p-2 rounded-full active:scale-95 transition">
+                <i data-lucide="more-horizontal" class="w-5 h-5"></i>
             </button>
-            <button onclick="showAlert('Terms of Service')" class="w-full text-left px-4 py-3 text-sm hover:bg-white/10 flex items-center gap-2">
-                <i data-lucide="file-text" class="w-4 h-4"></i> Terms of Service
-            </button>
+            <div id="dropdown" class="dropdown-menu rounded-2xl overflow-hidden">
+                <div class="px-4 py-2 text-[10px] text-gray-400 uppercase tracking-widest border-b border-white/5">Options</div>
+                <button onclick="tg.showAlert('Privacy Policy')" class="w-full text-left px-4 py-3 text-sm hover:bg-white/5 flex items-center gap-3">
+                    <i data-lucide="shield-check" class="w-4 h-4 text-blue-400"></i> Privacy Policy
+                </button>
+                <button onclick="tg.showAlert('Terms of Service')" class="w-full text-left px-4 py-3 text-sm hover:bg-white/5 flex items-center gap-3">
+                    <i data-lucide="file-text" class="w-4 h-4 text-blue-400"></i> Terms of Service
+                </button>
+                <button onclick="tg.showAlert('Contact Support')" class="w-full text-left px-4 py-3 text-sm hover:bg-white/5 flex items-center gap-3 border-t border-white/5">
+                    <i data-lucide="mail" class="w-4 h-4 text-blue-400"></i> Contact
+                </button>
+            </div>
         </div>
     </header>
 
-    <div class="mx-4 mb-6 p-4 rounded-2xl glass-card flex items-center gap-4">
-        <div id="user-avatar" class="w-12 h-12 rounded-full bg-gradient-to-tr from-blue-500 to-purple-500 flex items-center justify-center overflow-hidden border-2 border-white/10">
-            <i data-lucide="user" class="w-6 h-6"></i>
-        </div>
-        <div>
-            <div id="user-name" class="font-bold text-lg">Guest User</div>
-            <div id="user-handle" class="text-gray-400 text-sm">@username</div>
-            <div class="mt-1 flex items-center gap-1 bg-black/30 w-fit px-2 py-0.5 rounded-full border border-yellow-600/50">
-                <span class="text-yellow-500 font-bold">T</span>
-                <span class="text-sm">0</span>
+    <main id="main-content">
+        
+        <section id="home-view" class="fade-in">
+            <div class="mx-4 mb-8 p-4 rounded-2xl glass-card flex items-center gap-4">
+                <div class="user-avatar-box w-14 h-14 rounded-full bg-slate-700 overflow-hidden border-2 border-white/5 flex items-center justify-center">
+                    <i data-lucide="user" class="w-8 h-8 text-gray-500"></i>
+                </div>
+                <div>
+                    <div class="user-name-text font-bold text-xl leading-tight">Loading...</div>
+                    <div class="user-handle-text text-gray-400 text-sm">@username</div>
+                    <div class="mt-2 flex items-center gap-1.5 bg-black/40 w-fit px-3 py-1 rounded-full border border-yellow-600/30 shadow-inner">
+                        <span class="text-yellow-500 font-black text-xs">T</span>
+                        <span class="text-sm font-bold">0</span>
+                    </div>
+                </div>
             </div>
-        </div>
-    </div>
 
-    <div class="px-4">
-        <h2 class="text-xl font-bold mb-4">Products</h2>
-        <div class="glass-card rounded-3xl p-6 flex flex-col items-center text-center">
-            <div class="w-24 h-24 mb-4 bg-gradient-to-b from-orange-400 to-orange-600 rounded-2xl flex items-center justify-center shadow-lg">
-                <span class="text-4xl font-black italic text-white">TS+</span>
-            </div>
-            <h3 class="text-lg font-bold">Tale Stars+</h3>
-            <p class="text-gray-400 text-sm mt-1 px-4">Premium version of Tale Stars mod.</p>
-            <div class="flex gap-3 mt-6 w-full">
-                <button class="flex-1 bg-gray-700 active:bg-gray-600 py-3 rounded-xl font-bold">Purchase</button>
-                <button class="flex-1 bg-gray-700 active:bg-gray-600 py-3 rounded-xl font-bold">Features</button>
-            </div>
-            <div class="mt-4 flex items-center gap-1">
-                <span class="text-yellow-500 font-bold">T</span>
-                <span class="font-bold">500</span>
-            </div>
-        </div>
-    </div>
+            <div class="px-4">
+                <h2 class="text-xl font-bold mb-4 ml-1">Products</h2>
+                <div class="glass-card rounded-[2.5rem] p-8 flex flex-col items-center text-center">
+                    <div class="w-28 h-28 mb-6 bg-gradient-to-br from-orange-400 via-orange-500 to-red-600 rounded-3xl flex items-center justify-center shadow-2xl shadow-orange-500/20 rotate-3">
+                        <span class="text-5xl font-black italic text-white drop-shadow-md">TS+</span>
+                    </div>
+                    <h3 class="text-2xl font-extrabold tracking-tight">Tale Stars+</h3>
+                    <p class="text-gray-400 mt-2 px-6 leading-relaxed">
+                        Premium version of Tale Stars mod.
+                    </p>
 
-    <nav class="fixed bottom-6 left-1/2 -translate-x-1/2 w-[90%] max-w-md h-16 glass-card rounded-full flex items-center justify-around px-2 shadow-2xl">
-        <button class="flex flex-col items-center gap-0.5 px-6 py-1 bg-white/10 rounded-full">
+                    <div class="flex gap-3 mt-8 w-full">
+                        <button class="flex-1 bg-white/5 hover:bg-white/10 active:scale-95 py-4 rounded-2xl font-bold border border-white/5 transition-all">Purchase</button>
+                        <button class="flex-1 bg-white/5 hover:bg-white/10 active:scale-95 py-4 rounded-2xl font-bold border border-white/5 transition-all">Features</button>
+                    </div>
+                    
+                    <div class="mt-6 flex items-center gap-2">
+                        <span class="text-yellow-500 font-black text-lg">T</span>
+                        <span class="font-bold text-xl">500</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="settings-view" class="hidden fade-in">
+            <div class="mx-4 mb-6 p-4 rounded-2xl glass-card flex items-center gap-4">
+                <div class="user-avatar-box w-12 h-12 rounded-full bg-slate-700 overflow-hidden">
+                    <i data-lucide="user" class="w-6 h-6 m-3 text-gray-500"></i>
+                </div>
+                <div>
+                    <div class="user-name-text font-bold text-lg">Loading...</div>
+                    <div class="user-handle-text text-gray-400 text-sm">@username</div>
+                </div>
+            </div>
+
+            <div class="mx-4 glass-card rounded-2xl overflow-hidden mb-4">
+                <div class="flex items-center p-4 gap-4 border-b border-white/5 active:bg-white/5" onclick="tg.showAlert('Transactions')">
+                    <div class="p-2 bg-orange-500 rounded-xl"><i data-lucide="history" class="w-5 h-5"></i></div>
+                    <span class="flex-1 font-medium">Transactions</span>
+                    <i data-lucide="chevron-right" class="w-5 h-5 text-gray-600"></i>
+                </div>
+                <div class="flex items-center p-4 gap-4 border-b border-white/5 active:bg-white/5" onclick="tg.showAlert('Appearance')">
+                    <div class="p-2 bg-blue-500 rounded-xl"><i data-lucide="paintbrush-2" class="w-5 h-5"></i></div>
+                    <span class="flex-1 font-medium">Appearance</span>
+                    <i data-lucide="chevron-right" class="w-5 h-5 text-gray-600"></i>
+                </div>
+                <div class="flex items-center p-4 gap-4 border-b border-white/5 active:bg-white/5" onclick="tg.showAlert('Language')">
+                    <div class="p-2 bg-purple-600 rounded-xl"><i data-lucide="languages" class="w-5 h-5"></i></div>
+                    <span class="flex-1 font-medium">Language</span>
+                    <span class="text-gray-500 text-sm">English</span>
+                    <i data-lucide="chevron-right" class="w-5 h-5 text-gray-600"></i>
+                </div>
+                <div class="flex items-center p-4 gap-4 border-b border-white/5 active:bg-white/5" onclick="tg.showAlert('Promo Code')">
+                    <div class="p-2 bg-green-500 rounded-xl"><i data-lucide="gift" class="w-5 h-5"></i></div>
+                    <span class="flex-1 font-medium">Promo Code</span>
+                    <i data-lucide="chevron-right" class="w-5 h-5 text-gray-600"></i>
+                </div>
+                <div class="flex items-center p-4 gap-4 active:bg-white/5" onclick="tg.showAlert('Security')">
+                    <div class="p-2 bg-teal-500 rounded-xl"><i data-lucide="shield-check" class="w-5 h-5"></i></div>
+                    <span class="flex-1 font-medium">Security</span>
+                    <i data-lucide="chevron-right" class="w-5 h-5 text-gray-600"></i>
+                </div>
+            </div>
+
+            <div class="mx-4 glass-card rounded-2xl overflow-hidden">
+                <div class="flex items-center p-4 gap-4 border-b border-white/5 active:bg-white/5" onclick="tg.showAlert('Support')">
+                    <div class="p-2 bg-red-500 rounded-xl"><i data-lucide="phone" class="w-5 h-5"></i></div>
+                    <span class="flex-1 font-medium">Support</span>
+                    <i data-lucide="chevron-right" class="w-5 h-5 text-gray-600"></i>
+                </div>
+                <div class="flex items-center p-4 gap-4 active:bg-white/5" onclick="tg.showAlert('TaleUI Info')">
+                    <div class="p-2 bg-gray-500 rounded-xl"><i data-lucide="info" class="w-5 h-5"></i></div>
+                    <span class="flex-1 font-medium">TaleUI</span>
+                    <i data-lucide="chevron-right" class="w-5 h-5 text-gray-600"></i>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <nav class="fixed bottom-6 left-1/2 -translate-x-1/2 w-[92%] max-w-md h-18 glass-card rounded-[2rem] flex items-center justify-around px-2 py-1 shadow-2xl z-50">
+        <button onclick="switchTab('home')" id="nav-home" class="flex flex-col items-center gap-1 px-6 py-2 rounded-2xl bg-white/10 text-white transition-all">
             <i data-lucide="home" class="w-6 h-6"></i>
-            <span class="text-[10px]">Home</span>
+            <span class="text-[10px] font-medium">Home</span>
         </button>
-        <button class="flex flex-col items-center gap-0.5 text-gray-500 px-6 py-1">
+        <button onclick="switchTab('activation')" id="nav-activation" class="flex flex-col items-center gap-1 px-6 py-2 rounded-2xl text-gray-500 transition-all">
             <i data-lucide="check-circle" class="w-6 h-6"></i>
-            <span class="text-[10px]">Activation</span>
+            <span class="text-[10px] font-medium">Activation</span>
         </button>
-        <button class="flex flex-col items-center gap-0.5 text-gray-500 px-6 py-1">
+        <button onclick="switchTab('settings')" id="nav-settings" class="flex flex-col items-center gap-1 px-6 py-2 rounded-2xl text-gray-500 transition-all">
             <i data-lucide="settings" class="w-6 h-6"></i>
-            <span class="text-[10px]">Settings</span>
+            <span class="text-[10px] font-medium">Settings</span>
         </button>
     </nav>
 
     <script>
-        // 1. Initialize Telegram WebApp
+        // --- Telegram Setup ---
         const tg = window.Telegram.WebApp;
-        tg.expand(); // アプリを最大サイズで開く
+        tg.expand();
+        tg.ready();
 
-        // 2. Load User Data
+        // ユーザー情報の反映
         const user = tg.initDataUnsafe?.user;
+        const nameElements = document.querySelectorAll('.user-name-text');
+        const handleElements = document.querySelectorAll('.user-handle-text');
+        const avatarBoxes = document.querySelectorAll('.user-avatar-box');
+
         if (user) {
-            document.getElementById('user-name').textContent = `${user.first_name} ${user.last_name || ''}`;
-            document.getElementById('user-handle').textContent = user.username ? `@${user.username}` : 'No username';
-            
+            nameElements.forEach(el => el.textContent = `${user.first_name} ${user.last_name || ''}`);
+            handleElements.forEach(el => el.textContent = user.username ? `@${user.username}` : '');
             if (user.photo_url) {
-                document.getElementById('user-avatar').innerHTML = `<img src="${user.photo_url}" class="w-full h-full object-cover">`;
+                avatarBoxes.forEach(box => {
+                    box.innerHTML = `<img src="${user.photo_url}" class="w-full h-full object-cover">`;
+                });
+            }
+        } else {
+            nameElements.forEach(el => el.textContent = "Guest User");
+        }
+
+        // --- Tab Switching Logic ---
+        function switchTab(tab) {
+            const home = document.getElementById('home-view');
+            const settings = document.getElementById('settings-view');
+            const backBtn = document.getElementById('back-btn');
+            
+            // ナビボタンのスタイルリセット
+            const navs = ['nav-home', 'nav-activation', 'nav-settings'];
+            navs.forEach(id => {
+                const el = document.getElementById(id);
+                el.classList.remove('bg-white/10', 'text-white');
+                el.classList.add('text-gray-500');
+            });
+
+            // 表示の切り替え
+            if (tab === 'home') {
+                home.classList.remove('hidden');
+                settings.classList.add('hidden');
+                document.getElementById('nav-home').classList.add('bg-white/10', 'text-white');
+                backBtn.classList.add('hidden');
+            } else if (tab === 'settings') {
+                home.classList.add('hidden');
+                settings.classList.remove('hidden');
+                document.getElementById('nav-settings').classList.add('bg-white/10', 'text-white');
+                backBtn.classList.remove('hidden');
+            } else {
+                tg.showAlert("Activation ページは準備中です。");
+                // デフォルトに戻す
+                document.getElementById('nav-home').classList.add('bg-white/10', 'text-white');
             }
         }
 
-        // 3. Dropdown Logic
+        // --- Dropdown Logic ---
         const menuBtn = document.getElementById('menu-button');
         const dropdown = document.getElementById('dropdown');
 
@@ -135,12 +258,10 @@
             dropdown.classList.remove('show');
         });
 
-        // 4. Alert Helper
-        function showAlert(title) {
-            tg.showAlert(`${title} は現在準備中です。`);
-        }
+        // 戻るボタンの挙動
+        document.getElementById('back-btn').addEventListener('click', () => switchTab('home'));
 
-        // Initialize Lucide Icons
+        // Initialize Icons
         lucide.createIcons();
     </script>
 </body>
